@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablero Kanban de Ciberseguridad Básica</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1a3e 50%, #0f2847 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #ffffff;
+        }
+        .container { max-width: 1600px; margin: 0 auto; }
+        .header {
+            background: rgba(10, 14, 39, 0.9);
+            border: 2px solid #00bfff;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 191, 255, 0.3);
+        }
+        .header h1 { font-size: 32px; color: #00bfff; margin-bottom: 8px; }
+        .header p { font-size: 14px; color: #ffffff; margin-bottom: 10px; }
+        .team-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 10px 0 15px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(0, 191, 255, 0.3);
+        }
+        .team-member {
+            background: rgba(0, 191, 255, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #00bfff;
+            font-size: 13px;
+        }
+        .team-member strong { color: #00bfff; }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+        .stat-card {
+            background: rgba(0, 191, 255, 0.1);
+            border: 1px solid rgba(0, 191, 255, 0.3);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-number { font-size: 22px; font-weight: 700; color: #00bfff; }
+        .stat-label { font-size: 11px; color: #ffffff; margin-top: 4px; }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 18px;
+        }
+        .list {
+            background: rgba(15, 40, 71, 0.85);
+            border: 1px solid rgba(0, 191, 255, 0.3);
+            border-radius: 12px;
+            padding: 15px;
+            max-height: 700px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .list-header {
+            font-weight: 700;
+            font-size: 15px;
+            color: #00bfff;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(0, 191, 255, 0.3);
+        }
+
+        .card {
+            background: rgba(20, 30, 60, 0.95);
+            border: 2px solid rgba(0, 191, 255, 0.35);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .card:hover {
+            box-shadow: 0 0 15px rgba(0, 191, 255, 0.4);
+            transform: translateY(-2px);
+        }
+        .card-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+        .card-description {
+            font-size: 12px;
+            color: #b3b3b3;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+        .card-labels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 6px;
+        }
+        .label {
+            display: inline-block;
+            padding: 3px 7px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+        }
+        .priority-high { background: #ff6b6b; }
+        .priority-medium { background: #ffd93d; }
+        .priority-low { background: #6bcf7f; }
+        .type-basico { background: #4ecdc4; }
+        .type-avanzado { background: #a78bfa; }
+
+        .card-assignee {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #ffffff;
+            margin: 6px 0;
+            background: rgba(0, 191, 255, 0.15);
+            padding: 6px;
+            border-radius: 4px;
+        }
+        .avatar {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 11px;
+            border: 2px solid #00bfff;
+        }
+        .avatar.afv { background: linear-gradient(135deg, #00bfff, #0099cc); }
+        .avatar.yc { background: linear-gradient(135deg, #6bcf7f, #4eb563); }
+
+        .checklist-item {
+            font-size: 11px;
+            color: #b3b3b3;
+            margin: 3px 0;
+            padding-left: 16px;
+            position: relative;
+        }
+        .checklist-item:before {
+            content: "☐";
+            position: absolute;
+            left: 0;
+            color: #00bfff;
+        }
+
+        .card-meta {
+            font-size: 10px;
+            color: #00bfff;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(0, 191, 255, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .team-info { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .header h1 { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Tablero de Ciberseguridad Básica</h1>
+            <p>Gestión de tareas de seguridad para estudiantes - Metodología Kanban</p>
+
+            <div class="team-info">
+                <div class="team-member">
+                    <strong>👤 Andres Felipe Vargas</strong><br>
+                    <small>Encargado de: Auditoría, pruebas y revisión de seguridad.</small>
+                </div>
+                <div class="team-member">
+                    <strong>👤 Yulieth Castro</strong><br>
+                    <small>Encargada de: Implementación de medidas de seguridad.</small>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-number">11</div>
+                    <div class="stat-label">TOTAL DE TAREAS</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">PENDIENTES</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">4</div>
+                    <div class="stat-label">EN PROCESO</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">3</div>
+                    <div class="stat-label">TERMINADAS</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="board">
+            <!-- PENDIENTES -->
+            <div class="list">
+                <div class="list-header">📋 PENDIENTES (4)</div>
+
+                <div class="card">
+                    <div class="card-title">Revisar seguridad del Wi-Fi</div>
+                    <div class="card-description">Verificar que el router tenga contraseña fuerte y use cifrado WPA2 o WPA3.</div>
+                    <div class="card-labels">
+                        <span class="label priority-high">IMPORTANTE</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar afv">AFV</div>
+                        <span>Andres Felipe Vargas</span>
+                    </div>
+                    <div class="checklist-item">Ver el nombre de la red (SSID)</div>
+                    <div class="checklist-item">Revisar el tipo de seguridad (WPA2/WPA3)</div>
+                    <div class="checklist-item">Cambiar contraseña si es débil</div>
+                    <div class="card-meta">📅 Inicio: 25 Dic</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Crear contraseñas seguras</div>
+                    <div class="card-description">Actualizar contraseñas de correo, redes sociales y plataformas de estudio con contraseñas largas y difíciles.</div>
+                    <div class="card-labels">
+                        <span class="label priority-high">IMPORTANTE</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar afv">AFV</div>
+                        <span>Andres Felipe Vargas</span>
+                    </div>
+                    <div class="checklist-item">Mínimo 12 caracteres</div>
+                    <div class="checklist-item">Incluir números y símbolos</div>
+                    <div class="checklist-item">No usar nombres o fechas</div>
+                    <div class="card-meta">📅 Inicio: 25 Dic</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Limpiar archivos innecesarios</div>
+                    <div class="card-description">Borrar archivos viejos del computador para evitar riesgos de seguridad y liberar espacio.</div>
+                    <div class="card-labels">
+                        <span class="label priority-medium">NORMAL</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar yc">YC</div>
+                        <span>Yulieth Castro</span>
+                    </div>
+                    <div class="checklist-item">Revisar la carpeta de descargas</div>
+                    <div class="checklist-item">Eliminar programas no usados</div>
+                    <div class="checklist-item">Vaciar papelera de reciclaje</div>
+                    <div class="card-meta">📅 Inicio: 26 Dic</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Aprender qué es el phishing</div>
+                    <div class="card-description">Estudiar cómo los correos falsos se usan para robar contraseñas y datos personales.</div>
+                    <div class="card-labels">
+                        <span class="label priority-medium">NORMAL</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar yc">YC</div>
+                        <span>Yulieth Castro</span>
+                    </div>
+                    <div class="checklist-item">Buscar ejemplos de correos phishing</div>
+                    <div class="checklist-item">Aprender a identificar enlaces falsos</div>
+                    <div class="checklist-item">Nunca hacer clic en enlaces desconocidos</div>
+                    <div class="card-meta">📅 Inicio: 27 Dic</div>
+                </div>
+            </div>
+
+            <!-- EN PROCESO -->
+            <div class="list">
+                <div class="list-header">⚙️ EN PROCESO (4)</div>
+
+                <div class="card">
+                    <div class="card-title">Activar verificación en dos pasos</div>
+                    <div class="card-description">Activar MFA en correo, redes sociales y cuentas importantes para mayor protección.</div>
+                    <div class="card-labels">
+                        <span class="label priority-high">IMPORTANTE</span>
+                        <span class="label type-avanzado">AVANZADO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar yc">YC</div>
+                        <span>Yulieth Castro</span>
+                    </div>
+                    <div class="checklist-item">Activar en correo gmail o outlook</div>
+                    <div class="checklist-item">Guardar códigos de recuperación</div>
+                    <div class="checklist-item">Usar aplicación de autenticación (Google Authenticator)</div>
+                    <div class="card-meta">Progreso: 50% | 📅 Vence: 28 Dic</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Configurar bloqueo automático</div>
+                    <div class="card-description">Ajustar el computador para que se bloquee solo después de pocos minutos sin uso.</div>
+                    <div class="card-labels">
+                        <span class="label priority-medium">NORMAL</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar afv">AFV</div>
+                        <span>Andres Felipe Vargas</span>
+                    </div>
+                    <div class="checklist-item">Ir a Configuración de seguridad</div>
+                    <div class="checklist-item">Establecer bloqueo en 5-10 minutos</div>
+                    <div class="checklist-item">Probar que funcione correctamente</div>
+                    <div class="card-meta">Progreso: 60% | 📅 Vence: 29 Dic</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Hacer copia de seguridad</div>
+                    <div class="card-description">Guardar copia de trabajos importantes en USB o en la nube para no perderlos.</div>
+                    <div class="card-labels">
+                        <span class="label priority-high">IMPORTANTE</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar afv">AFV</div>
+                        <span>Andres Felipe Vargas</span>
+                    </div>
+                    <div class="checklist-item">Seleccionar archivos importantes</div>
+                    <div class="checklist-item">Copiar a memoria USB o Google Drive</div>
+                    <div class="checklist-item">Verificar que la copia se hizo correctamente</div>
+                    <div class="card-meta">Progreso: 70% | 📅 Vence: 30 Dic</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Revisar privacidad en redes sociales</div>
+                    <div class="card-description">Ajustar configuración para que la información personal no sea visible para extraños.</div>
+                    <div class="card-labels">
+                        <span class="label priority-medium">NORMAL</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar yc">YC</div>
+                        <span>Yulieth Castro</span>
+                    </div>
+                    <div class="checklist-item">Revisar quién puede ver tu perfil</div>
+                    <div class="checklist-item">Limitar quién puede comentar en tus posts</div>
+                    <div class="checklist-item">Desactivar rastreo de ubicación en fotos</div>
+                    <div class="card-meta">Progreso: 40% | 📅 Vence: 01 Ene</div>
+                </div>
+            </div>
+
+            <!-- EN REVISIÓN -->
+            <div class="list">
+                <div class="list-header">✔️ EN REVISIÓN (3)</div>
+
+                <div class="card">
+                    <div class="card-title">Revisar programas instalados</div>
+                    <div class="card-description">Ver lista de programas y desinstalar los que no se usan o no son confiables.</div>
+                    <div class="card-labels">
+                        <span class="label priority-medium">NORMAL</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar afv">AFV</div>
+                        <span>Andres Felipe Vargas</span>
+                    </div>
+                    <div class="checklist-item">Abrir lista de programas instalados</div>
+                    <div class="checklist-item">Identificar programas no necesarios</div>
+                    <div class="checklist-item">Desinstalar aplicaciones sospechosas</div>
+                    <div class="card-meta">Progreso: 80% | 📅 Vence: 02 Ene</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Instalar o actualizar antivirus</div>
+                    <div class="card-description">Verificar que el computador tenga antivirus instalado y actualizado a la última versión.</div>
+                    <div class="card-labels">
+                        <span class="label priority-high">IMPORTANTE</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar yc">YC</div>
+                        <span>Yulieth Castro</span>
+                    </div>
+                    <div class="checklist-item">Verificar si Windows Defender está activo</div>
+                    <div class="checklist-item">Ejecutar análisis completo</div>
+                    <div class="checklist-item">Actualizar definiciones de virus</div>
+                    <div class="card-meta">Progreso: 90% | 📅 Vence: 03 Ene</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Cambiar contraseña del correo institucional</div>
+                    <div class="card-description">Cambiar la contraseña del correo del estudio por una más segura con letras, números y símbolos.</div>
+                    <div class="card-labels">
+                        <span class="label priority-high">IMPORTANTE</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar yc">YC</div>
+                        <span>Yulieth Castro</span>
+                    </div>
+                    <div class="checklist-item">Entrar a configuración de la cuenta</div>
+                    <div class="checklist-item">Cambiar contraseña actual</div>
+                    <div class="checklist-item">Crear nueva contraseña segura (12+ caracteres)</div>
+                    <div class="card-meta">Progreso: 100% | 📅 Vence: 04 Ene</div>
+                </div>
+            </div>
+
+            <!-- TERMINADAS -->
+            <div class="list">
+                <div class="list-header">✅ TERMINADAS (3)</div>
+
+                <div class="card">
+                    <div class="card-title">Actualizar el Sistema Operativo</div>
+                    <div class="card-description">Instalar las últimas actualizaciones de seguridad de Windows o del sistema que uses.</div>
+                    <div class="card-labels">
+                        <span class="label priority-high">IMPORTANTE</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar afv">AFV</div>
+                        <span>Andres Felipe Vargas</span>
+                    </div>
+                    <div class="card-meta">✓ Completado: 20 Dic</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Instalar navegador seguro</div>
+                    <div class="card-description">Descargar e instalar un navegador web seguro con protección contra phishing.</div>
+                    <div class="card-labels">
+                        <span class="label priority-medium">NORMAL</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar yc">YC</div>
+                        <span>Yulieth Castro</span>
+                    </div>
+                    <div class="card-meta">✓ Completado: 21 Dic</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Crear preguntas de seguridad en correo</div>
+                    <div class="card-description">Configurar preguntas de seguridad en caso de que olvides tu contraseña.</div>
+                    <div class="card-labels">
+                        <span class="label priority-low">BAJA</span>
+                        <span class="label type-basico">BÁSICO</span>
+                    </div>
+                    <div class="card-assignee">
+                        <div class="avatar afv">AFV</div>
+                        <span>Andres Felipe Vargas</span>
+                    </div>
+                    <div class="card-meta">✓ Completado: 23 Dic</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
